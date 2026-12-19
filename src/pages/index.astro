@@ -18,13 +18,20 @@ import tractors from '../assets/image03.jpg';
 import cranes from '../assets/image04.jpg';
 import '../styles/global.css';
 
-const title = '株式会社JAPAN AUTO｜車両・重機・農機の全国買取';
-const description = '株式会社JAPAN AUTOは、軽自動車から大型トラック、重機、農機、産業機械まで全国で買取。オークション代行・輸出サポートにも対応。LINE・WhatsAppで写真を送って無料査定をご相談いただけます。';
-const ogImage = Astro.site ? new URL('/ogp.jpg', Astro.site).href : '/ogp.jpg';
+const companyName = '株式会社JAPAN AUTO';
+const title = `車・トラック・重機・農機の全国買取・無料査定｜${companyName}`;
+const description = `千葉県印西市の${companyName}は、軽自動車・トラック・重機・農機・産業機械を全国で買取。LINE・WhatsAppで写真を送って無料査定をご相談いただけます。オークション代行、車両・機械の輸出サポートにも対応。`;
+const canonical = new URL('/', Astro.site).href;
+const ogImage = new URL('/ogp.jpg', canonical).href;
+const ogImageAlt = 'JAPAN AUTOのブランド画像。地球を背景にショベル、トラクター、フォークリフトなどが並ぶ。';
 const publicPath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const phone = '050-8883-4245';
 const phoneLink = 'tel:05088834245';
-const address = '千葉県印西市高西新田223番地1';
+const addressRegion = '千葉県';
+const addressLocality = '印西市';
+const streetAddress = '高西新田223番地1';
+const postalCode = '270-1365';
+const address = `${addressRegion}${addressLocality}${streetAddress}`;
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
 const navigation = [
@@ -74,6 +81,68 @@ const steps = [
   { title: '査定額と取引条件を確認する', description: '査定額とお取引の条件をご案内します。金額や引取に関して気になる点は、この段階でお尋ねください。' },
   { title: '合意後に引取へ', description: 'お取引の条件に合意した後、保管場所に応じて引取の日程や段取りをご相談します。' },
 ];
+
+const businessId = `${canonical}#business`;
+const websiteId = `${canonical}#website`;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      url: canonical,
+      name: companyName,
+      alternateName: 'JAPAN AUTO',
+      inLanguage: 'ja',
+      publisher: { '@id': businessId },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: 'ja',
+      isPartOf: { '@id': websiteId },
+      mainEntity: { '@id': businessId },
+    },
+    {
+      '@type': 'LocalBusiness',
+      '@id': businessId,
+      name: companyName,
+      url: canonical,
+      description,
+      image: ogImage,
+      logo: new URL(logo.src, canonical).href,
+      telephone: '+81-50-8883-4245',
+      address: {
+        '@type': 'PostalAddress',
+        addressCountry: 'JP',
+        addressRegion,
+        addressLocality,
+        streetAddress,
+        postalCode,
+      },
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+          opens: '09:00',
+          closes: '18:00',
+        },
+        { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '17:00' },
+      ],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: '事業内容',
+        itemListElement: services.map((service) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: service.title },
+        })),
+      },
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -82,21 +151,28 @@ const steps = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#101010" />
     <link rel="icon" href={`${publicPath}/favicon.png?v=2`} type="image/png" sizes="48x48" />
     <link rel="icon" href={`${publicPath}/favicon.ico?v=2`} type="image/x-icon" sizes="16x16 32x32 48x48" />
     <title>{title}</title>
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
-    <meta property="og:site_name" content="株式会社JAPAN AUTO" />
+    <meta property="og:site_name" content={companyName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
+    <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1536" />
     <meta property="og:image:height" content="1024" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
   </head>
   <body id="top">
     <a class="skip-link" href="#main">本文へ移動</a>
@@ -230,8 +306,8 @@ const steps = [
           <SectionHeading id="company-title" label="About us" title="会社概要" />
           <div data-reveal>
             <dl class="company__details">
-              <div><dt>会社名</dt><dd>株式会社JAPAN AUTO</dd></div>
-              <div><dt>所在地</dt><dd>〒270-1365<br />{address}</dd></div>
+              <div><dt>会社名</dt><dd>{companyName}</dd></div>
+              <div><dt>所在地</dt><dd>〒{postalCode}<br />{address}</dd></div>
               <div><dt>アクセス</dt><dd>千葉ニュータウン中央駅からバスで「木刈四丁目」下車後、徒歩約15分</dd></div>
               <div><dt>電話番号</dt><dd><a href={phoneLink}>{phone}</a></dd></div>
               <div><dt>営業時間</dt><dd>月〜金 9:00〜18:00<br />土曜 9:00〜17:00</dd></div>
