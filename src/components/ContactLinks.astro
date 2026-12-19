@@ -1,0 +1,21 @@
+---
+import { siLine, siWhatsapp } from 'simple-icons';
+
+interface Props {
+  class?: string;
+  action?: '無料査定' | '査定' | '相談';
+}
+
+const { class: className, action = '無料査定' } = Astro.props;
+---
+
+<div class:list={['contact-links', className]}>
+  <a class="button button--line" href="https://line.me/ti/p/jsdNPa8dha">
+    <svg class="button__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d={siLine.path} /></svg>
+    {`LINEで${action}`}
+  </a>
+  <a class="button button--whatsapp" href="https://wa.me/message/X5C5F4ASM6QED1">
+    <svg class="button__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d={siWhatsapp.path} /></svg>
+    {`WhatsAppで${action}`}
+  </a>
+</div>

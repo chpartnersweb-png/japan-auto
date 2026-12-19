@@ -1,16 +1,344 @@
 ---
+import { Image } from 'astro:assets';
+import ContactLinks from '../components/ContactLinks.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import logo from '../assets/logo-transparent.png';
+import hero from '../assets/hero-yard.webp';
+import vehicles from '../assets/vehicle-purchase.webp';
+import auction from '../assets/auction-yard.webp';
+import exportYard from '../assets/export-yard.webp';
+import photoConsultation from '../assets/photo-consultation.webp';
+import photoModel from '../assets/photo-example-model.webp';
+import photoCondition from '../assets/photo-example-condition.webp';
+import lineQr from '../assets/line-qr.png';
+import whatsappQr from '../assets/whatsapp-qr.png';
+import excavators from '../assets/image01.jpg';
+import loaders from '../assets/image02.jpg';
+import tractors from '../assets/image03.jpg';
+import cranes from '../assets/image04.jpg';
+import '../styles/global.css';
+
+const title = '株式会社JAPAN AUTO｜車両・重機・農機の全国買取';
+const description = '株式会社JAPAN AUTOは、軽自動車から大型トラック、重機、農機、産業機械まで全国で買取。オークション代行・輸出サポートにも対応。LINE・WhatsAppで写真を送って無料査定をご相談いただけます。';
+const ogImage = Astro.site ? new URL('/ogp.jpg', Astro.site).href : '/ogp.jpg';
+const publicPath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const phone = '050-8883-4245';
+const phoneLink = 'tel:05088834245';
+const address = '千葉県印西市高西新田223番地1';
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
+const navigation = [
+  { href: '#services', label: '事業内容' },
+  { href: '#strengths', label: '選ばれる理由' },
+  { href: '#flow', label: 'ご利用の流れ' },
+  { href: '#company', label: '会社概要' },
+];
+
+const services = [
+  {
+    title: '車両買取', image: vehicles, alt: '駐車場に並ぶ乗用車・バン・トラック',
+    description: '買い替えを予定している軽自動車や普通車、入れ替えを検討している社用バンやトラックの無料査定をご相談いただけます。写真とあわせて、分かる範囲で車種・年式・走行距離をお知らせください。',
+    items: ['軽自動車', '普通車', 'トラック', 'バン', '商用車', '特殊車両'],
+    href: '#flow', action: '車両の査定方法を見る',
+  },
+  {
+    title: '重機・農機・機械買取', image: excavators, alt: 'ヤードに並ぶ油圧ショベル',
+    description: '使用頻度が下がったトラクターや耕運機、設備更新で手放す建設機械や発電機の売却をご相談いただけます。全体写真のほか、型式が分かる銘板や、使用時間の表示があれば一緒にお送りください。',
+    items: ['建設機械', 'フォークリフト', '発電機', 'コンプレッサー', '農機具', 'トラクター', '耕運機', 'ポンプなど'],
+    href: '#flow', action: '重機・農機・機械の査定方法を見る',
+  },
+  {
+    title: 'オークション代行', image: auction, alt: 'オークション会場に並ぶ車両',
+    description: '自社で使用する商用車を探している方や、業販向けの車両を仕入れたい事業者の方へ。全国のオークションから、希望条件に沿った車両の選定と仕入れをご相談いただけます。お探しの車種・用途・予算の目安をお知らせください。',
+    items: ['全国オークション対応', '候補車両の選定・仕入れ', '業者間取引・業販'],
+    href: '#business-inquiry', action: 'オークション代行の相談方法を見る',
+  },
+  {
+    title: '輸出サポート', image: exportYard, alt: 'コンテナを積んだトラックと物流ヤード',
+    description: '車両や機械の海外販売を検討している方へ。コンテナ輸送、通関、書類手続きまで、必要なサポートをご相談いただけます。輸出したい品目と、分かる範囲で仕向地・台数・希望時期をお知らせください。',
+    items: ['コンテナ輸送', '海外販売サポート', '通関', '書類手続き'],
+    href: '#business-inquiry', action: '輸出サポートの相談方法を見る',
+  },
+];
+
+const strengths = [
+  { title: '全国対応。保管場所から相談できます', description: '千葉県印西市を拠点に、日本全国の買取に対応しています。ご自宅・事業所・倉庫など、車両や機械がある市区町村をお知らせください。' },
+  { title: '車両と機械を同じ窓口へ', description: '商用車とフォークリフトなど、種類の異なる品目も同じ窓口でご相談いただけます。売却を検討している品目をお聞かせください。' },
+  { title: '売却を決める前に、まず無料査定', description: '車両や機械の状態を確認し、査定額とお取引の条件をご案内します。内容をご確認いただき、合意後に引取の段取りへ進みます。' },
+  { title: 'LINE・WhatsAppで写真を送るだけ', description: '最初のご連絡は、車両や機械の全体が分かる写真から。型式や年式が分かる場合は、写真と一緒にお知らせください。' },
+];
+
+const steps = [
+  { title: '写真を送る', description: 'LINEまたはWhatsAppを開き、写真と保管先の市区町村をお送りください。分かる情報からご相談いただけます。' },
+  { title: '状態を確認する', description: 'お送りいただいた写真と情報をもとに、車種・型式や使用状況を確認して査定します。' },
+  { title: '査定額と取引条件を確認する', description: '査定額とお取引の条件をご案内します。金額や引取に関して気になる点は、この段階でお尋ねください。' },
+  { title: '合意後に引取へ', description: 'お取引の条件に合意した後、保管場所に応じて引取の日程や段取りをご相談します。' },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#101010" />
+    <link rel="icon" href={`${publicPath}/favicon.png?v=2`} type="image/png" sizes="48x48" />
+    <link rel="icon" href={`${publicPath}/favicon.ico?v=2`} type="image/x-icon" sizes="16x16 32x32 48x48" />
+    <title>{title}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content="株式会社JAPAN AUTO" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1536" />
+    <meta property="og:image:height" content="1024" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="#top">
+          <Image src={logo} alt="株式会社JAPAN AUTO" width={368} loading="eager" />
+        </a>
+        <nav class="desktop-nav" aria-label="メインナビゲーション">
+          {navigation.map(({ href, label }) => <a href={href}>{label}</a>)}
+        </nav>
+        <a class="header-contact" href="#contact">無料査定・お問い合わせ</a>
+        <details class="mobile-nav">
+          <summary aria-label="メニュー"><span></span><span></span><span></span></summary>
+          <nav aria-label="モバイルナビゲーション">
+            {navigation.map(({ href, label }) => <a href={href}>{label}</a>)}
+            <a href="#contact">無料査定・お問い合わせ</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <Image class="hero__image" src={hero} alt="" widths={[640, 960, 1280, 1536]} sizes="100vw" priority />
+        <div class="shell hero__content">
+          <p class="hero__context" data-hero-item>車両・機械買取 ／ オークション代行 ／ 輸出サポート</p>
+          <h1 id="hero-title" data-hero-item>車両・重機・農機、<br />全国で買い取ります。</h1>
+          <p class="hero__lead" data-hero-item>いま売るといくらになるか、気になったら。<br />LINE・WhatsAppで写真を送って、<strong>無料査定</strong>へ。</p>
+          <div class="hero__actions" data-hero-item><ContactLinks /></div>
+        </div>
+        <div class="shell hero__foot">
+          <a href="#services">事業内容を見る <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section class="section services" id="services" aria-labelledby="services-title">
+        <div class="shell">
+          <SectionHeading id="services-title" label="Our services" title="事業内容" />
+          <div class="service-grid">
+            {services.map((service) => (
+              <article class="service-card" data-reveal>
+                <figure class="service-card__photo">
+                  <Image src={service.image} alt={service.alt} widths={[430, 640, 960, 1200]} sizes="(max-width: 700px) 94vw, (max-width: 1260px) 47vw, 585px" />
+                </figure>
+                <div class="service-card__body">
+                  <h3>{service.title}</h3>
+                  <ul class="service-card__items" aria-label="取扱品目・対応内容">
+                    {service.items.map((item) => <li>{item}</li>)}
+                  </ul>
+                  <p>{service.description}</p>
+                </div>
+                <a class="service-card__link" href={service.href}>{service.action}</a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="section strengths" id="strengths" aria-labelledby="strengths-title">
+        <div class="shell strengths__layout">
+          <div>
+            <SectionHeading id="strengths-title" label="Why Japan Auto" title="選ばれる理由" />
+            <ul class="strength-list">
+              {strengths.map(({ title, description }) => (
+                <li data-reveal><h3>{title}</h3><p>{description}</p></li>
+              ))}
+            </ul>
+            <a class="text-link" href="#contact">写真査定を相談する</a>
+          </div>
+          <div class="strengths__photos" data-reveal>
+            <Image src={tractors} alt="屋外に並ぶ赤いトラクター" widths={[480, 720, 1080]} sizes="(max-width: 850px) 92vw, 45vw" />
+            <Image src={loaders} alt="ヤードに並ぶ小型ローダー" widths={[320, 480, 660]} sizes="(max-width: 850px) 46vw, 23vw" />
+            <Image src={cranes} alt="倉庫内に並ぶ青いクレーン機器" widths={[320, 480, 660]} sizes="(max-width: 850px) 46vw, 23vw" />
+          </div>
+        </div>
+      </section>
+
+      <section class="section flow" id="flow" aria-labelledby="flow-title">
+        <div class="shell">
+          <SectionHeading id="flow-title" label="How it works" title="写真で始める無料査定" />
+          <div class="flow__layout">
+            <div data-reveal>
+              <figure class="flow__photo">
+                <Image src={photoConsultation} alt="スマートフォンでトラックの写真を撮る様子" widths={[480, 720, 960]} sizes="(max-width: 850px) 92vw, 44vw" />
+              </figure>
+              <div class="photo-guide">
+                <h3>最初のメッセージに添えるとよいもの</h3>
+                <div class="photo-examples">
+                  <figure>
+                    <Image src={excavators} alt="油圧ショベルの車体全体" width={320} />
+                    <figcaption>車体全体</figcaption>
+                  </figure>
+                  <figure>
+                    <Image src={photoModel} alt="機種番号が書かれた車体側面のアップ" width={228} />
+                    <figcaption>型式の表示</figcaption>
+                  </figure>
+                  <figure>
+                    <Image src={photoCondition} alt="油圧ショベルのバケットにある擦れや摩耗のアップ" width={252} />
+                    <figcaption>気になる箇所</figcaption>
+                  </figure>
+                </div>
+                <ul>
+                  <li><strong>写真</strong> 車両・機械の全体と、傷や気になる箇所</li>
+                  <li><strong>車両・機械の情報</strong> 車種・型式、年式、走行距離や使用時間など、分かるもの</li>
+                  <li><strong>保管場所</strong> 車両・機械が置いてある市区町村</li>
+                </ul>
+                <details class="photo-guide__example">
+                  <summary>メッセージ例を見る</summary>
+                  <p>「トラクターの無料査定をお願いします。保管場所は千葉県印西市です。全体と型式の写真を送ります。」</p>
+                </details>
+              </div>
+            </div>
+            <div>
+              <ol class="step-list">
+                {steps.map(({ title, description }, index) => (
+                  <li data-reveal>
+                    <span class="step-list__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <div><h3>{title}</h3><p>{description}</p></div>
+                  </li>
+                ))}
+              </ol>
+              <ContactLinks class="flow__actions" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section company" id="company" aria-labelledby="company-title">
+        <div class="shell company__layout">
+          <SectionHeading id="company-title" label="About us" title="会社概要" />
+          <div data-reveal>
+            <dl class="company__details">
+              <div><dt>会社名</dt><dd>株式会社JAPAN AUTO</dd></div>
+              <div><dt>所在地</dt><dd>〒270-1365<br />{address}</dd></div>
+              <div><dt>アクセス</dt><dd>千葉ニュータウン中央駅からバスで「木刈四丁目」下車後、徒歩約15分</dd></div>
+              <div><dt>電話番号</dt><dd><a href={phoneLink}>{phone}</a></dd></div>
+              <div><dt>営業時間</dt><dd>月〜金 9:00〜18:00<br />土曜 9:00〜17:00</dd></div>
+              <div><dt>定休日</dt><dd>日曜日</dd></div>
+            </dl>
+            <a class="text-link" href={mapLink}>Google Mapsで開く</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section contact" id="contact" aria-labelledby="contact-title">
+        <div class="shell contact__layout">
+          <div class="contact__intro">
+            <SectionHeading id="contact-title" label="Contact" title="無料査定・お問い合わせ" />
+            <p>買取をご希望の方は、LINE・WhatsAppへ車両や機械の写真をお送りください。写真を用意する前に相談したい方は、お電話でも承ります。</p>
+          </div>
+          <div class="contact__actions" data-reveal>
+            <ContactLinks action="相談" />
+            <a class="contact__phone" href={phoneLink}><span>お電話でのご相談</span><strong>{phone}</strong></a>
+            <p class="contact__hours">月〜金 9:00〜18:00 ／ 土曜 9:00〜17:00 ／ 日曜定休</p>
+            <div class="contact__qr">
+              <p>スマートフォンで読み取って相談</p>
+              <div class="contact__qr-codes">
+                <figure>
+                  <img src={lineQr.src} width={lineQr.width} height={lineQr.height} alt="株式会社JAPAN AUTOのLINE相談窓口のQRコード" loading="lazy" />
+                  <figcaption>LINE</figcaption>
+                </figure>
+                <figure>
+                  <img src={whatsappQr.src} width={whatsappQr.width} height={whatsappQr.height} alt="株式会社JAPAN AUTOのWhatsApp相談窓口のQRコード" loading="lazy" />
+                  <figcaption>WhatsApp</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+          <div class="contact__business" id="business-inquiry">
+            <h3>オークション代行・輸出サポートのご相談</h3>
+            <p>電話、LINE、WhatsAppで、ご希望のサービスと品目をお伝えください。オークション代行は希望車種やご予算、輸出は送り先の国や希望時期が分かると、相談を始めやすくなります。</p>
+            <a class="text-link" href="#contact">相談窓口を見る</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="shell footer__layout">
+        <a class="brand" href="#top"><Image src={logo} alt="株式会社JAPAN AUTO" width={368} /></a>
+        <p>© 株式会社JAPAN AUTO</p>
+      </div>
+    </footer>
+    <aside class="mobile-contact" aria-label="写真で無料査定"><ContactLinks action="査定" /></aside>
+  </body>
 </html>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const mobileMenu = document.querySelector<HTMLDetailsElement>('.mobile-nav');
+  if (mobileMenu) {
+    mobileMenu.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) mobileMenu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && mobileMenu.open) {
+        mobileMenu.open = false;
+        mobileMenu.querySelector('summary')?.focus();
+      }
+    });
+  }
+
+  const motion = gsap.matchMedia();
+
+  motion.add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.from('[data-hero-item]', {
+      y: 14,
+      opacity: 0,
+      duration: 0.65,
+      stagger: 0.085,
+      ease: 'power2.out',
+      clearProps: 'transform,opacity',
+    });
+
+    gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((element) => {
+      gsap.from(element, {
+        y: 16,
+        opacity: 0,
+        duration: 0.58,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: element, start: 'top 96%', once: true },
+      });
+    });
+  });
+
+  motion.add('(prefers-reduced-motion: no-preference) and (pointer: fine)', () => {
+    const lenis = new Lenis({ smoothWheel: true, syncTouch: false });
+    const tick = (time: number) => lenis.raf(time * 1000);
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(tick);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  });
+</script>
